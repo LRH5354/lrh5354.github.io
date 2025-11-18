@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全运维刷题宝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 15px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background-color: #2c80ff;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background-color: white;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 60px;
+            z-index: 99;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 14px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-tab.active {
+            color: #2c80ff;
+            border-bottom-color: #2c80ff;
+            font-weight: 500;
+        }
+        
+        .content-section {
+            display: none;
+            background-color: white;
+            border-radius: 8px;
+            margin-top: 15px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .question-card {
+            margin-bottom: 20px;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .question-type {
+            background-color: #e6f2ff;
+            color: #2c80ff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .question-content {
+            font-size: 16px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .options {
+            margin-bottom: 15px;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .option.selected {
+            background-color: #e6f2ff;
+            border-color: #2c80ff;
+        }
+        
+        .option.correct {
+            background-color: #e8f5e9;
+            border-color: #4caf50;
+        }
+        
+        .option.incorrect {
+            background-color: #ffebee;
+            border-color: #f44336;
+        }
+        
+        .answer-section {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .answer-section.show {
+            display: block;
+        }
+        
+        .answer-title {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .answer-content {
+            color: #666;
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background-color: #2c80ff;
+            color: white;
+        }
+        
+        .btn-outline {
+            background-color: white;
+            color: #2c80ff;
+            border: 1px solid #2c80ff;
+        }
+        
+        .btn:disabled {
+            background-color: #e0e0e0;
+            color: #9e9e9e;
+            cursor: not-allowed;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .wrong-questions-list {
+            margin-top: 15px;
+        }
+        
+        .wrong-question-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .wrong-question-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .question-content {
+                font-size: 15px;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>安全运维刷题宝</h1>
+    </header>
+    
+    <div class="nav-tabs">
+        <div class="nav-tab active" data-tab="practice">顺序刷题</div>
+        <div class="nav-tab" data-tab="wrong">错题本</div>
+        <div class="nav-tab" data-tab="stats">统计</div>
+    </div>
+    
+    <div class="container">
+        <!-- 顺序刷题部分 -->
+        <div class="content-section active" id="practice-section">
+            <div class="question-card">
+                <div class="question-header">
+                    <span class="question-number">题目 1/230</span>
+                    <span class="question-type">单选题</span>
+                </div>
+                <div class="question-content">
+                    下列基础设施组件中，通常（）位于多个楼层的相同位置，用于把每个楼层网络连接在一起以提供便利。
+                </div>
+                <div class="options">
+                    <div class="option" data-value="A">A. 服务器机房</div>
+                    <div class="option" data-value="B">B. 配线间</div>
+                    <div class="option" data-value="C">C. 数据中心</div>
+                    <div class="option" data-value="D">D. 介质柜</div>
+                </div>
+                <div class="answer-section">
+                    <div class="answer-title">正确答案：B</div>
+                    <div class="answer-content">配线间位于多个楼层的相同位置，用于把每个楼层网络连接在一起以提供便利。</div>
+                </div>
+            </div>
+            
+            <div class="navigation-buttons">
+                <button class="btn btn-outline" id="prev-btn">上一题</button>
+                <button class="btn btn-primary" id="submit-btn">提交答案</button>
+                <button class="btn btn-primary" id="next-btn">下一题</button>
+            </div>
+            
+            <div class="stats">
+                <span>正确: <span id="correct-count">0</span></span>
+                <span>错误: <span id="wrong-count">0</span></span>
+                <span>正确率: <span id="accuracy">0%</span></span>
+            </div>
+        </div>
+        
+        <!-- 错题本部分 -->
+        <div class="content-section" id="wrong-section">
+            <h2>错题本</h2>
+            <div class="wrong-questions-list" id="wrong-questions-list">
+                <!-- 错题列表将通过JavaScript动态生成 -->
+                <div class="no-data">暂无错题记录</div>
+            </div>
+        </div>
+        
+        <!-- 统计部分 -->
+        <div class="content-section" id="stats-section">
+            <h2>学习统计</h2>
+            <div class="stats-card">
+                <div class="stat-item">
+                    <div class="stat-label">已练习题目</div>
+                    <div class="stat-value" id="total-practiced">0/230</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">正确题目</div>
+                    <div class="stat-value" id="total-correct">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">错误题目</div>
+                    <div class="stat-value" id="total-wrong">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">总体正确率</div>
+                    <div class="stat-value" id="overall-accuracy">0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 题库数据 - 这里只展示部分题目，实际应用中应包含所有230道题目
+        const questionBank = [
+            {
+                id: 1,
+                type: "single",
+                question: "下列基础设施组件中，通常（）位于多个楼层的相同位置，用于把每个楼层网络连接在一起以提供便利。",
+                options: ["A. 服务器机房", "B. 配线间", "C. 数据中心", "D. 介质柜"],
+                answer: "B",
+                explanation: "配线间位于多个楼层的相同位置，用于把每个楼层网络连接在一起以提供便利。"
+            },
+            {
+                id: 2,
+                type: "single",
+                question: "下列因素中，（）是任何安全解决方案中最薄弱的元素。",
+                options: ["A. 软件产品", "B. 互联网连接", "C. 安全策略", "D. 人"],
+                answer: "D",
+                explanation: "人是任何安全解决方案中最薄弱的元素。"
+            },
+            {
+                id: 3,
+                type: "single",
+                question: "下列安全机制中，（）确保了活动或事件的主体不能否认发生过的事件。",
+                options: ["A. CIA 三元组", "B. 抽象", "C. 不可否认性", "D. 哈希函数"],
+                answer: "C",
+                explanation: "不可否认性确保了活动或事件的主体不能否认发生过的事件。"
+            },
+            // 更多题目...
+            {
+                id: 177,
+                type: "multiple",
+                question: "下列关于信息的特性描述正确的是（）。",
+                options: ["A.承载性、传输性", "B.层次性、共享性", "C.加工性、时效性", "D.整体性和独立性"],
+                answer: ["A", "B", "C"],
+                explanation: "信息的特性包括承载性、传输性、层次性、共享性、加工性、时效性等。"
+            }
+            // 更多多选题...
+        ];
+
+        // 应用状态
+        let currentQuestionIndex = 0;
+        let selectedOptions = [];
+        let userAnswers = {};
+        let wrongQuestions = JSON.parse(localStorage.getItem('wrongQuestions')) || [];
+        let practiceStats = JSON.parse(localStorage.getItem('practiceStats')) || {
+            totalPracticed: 0,
+            totalCorrect: 0,
+            totalWrong: 0
+        };
+
+        // DOM元素
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const contentSections = document.querySelectorAll('.content-section');
+        const questionNumber = document.querySelector('.question-number');
+        const questionType = document.querySelector('.question-type');
+        const questionContent = document.querySelector('.question-content');
+        const optionsContainer = document.querySelector('.options');
+        const answerSection = document.querySelector('.answer-section');
+        const prevBtn = document.getElementById('prev-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const correctCount = document.getElementById('correct-count');
+        const wrongCount = document.getElementById('wrong-count');
+        const accuracy = document.getElementById('accuracy');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const totalPracticed = document.getElementById('total-practiced');
+        const totalCorrect = document.getElementById('total-correct');
+        const totalWrong = document.getElementById('total-wrong');
+        const overallAccuracy = document.getElementById('overall-accuracy');
+
+        // 初始化应用
+        function initApp() {
+            loadQuestion(currentQuestionIndex);
+            updateStats();
+            updateWrongQuestionsList();
+            updatePracticeStats();
+            
+            // 标签切换事件
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // 按钮事件
+            prevBtn.addEventListener('click', goToPrevQuestion);
+            submitBtn.addEventListener('click', submitAnswer);
+            nextBtn.addEventListener('click', goToNextQuestion);
+            
+            // 选项选择事件
+            optionsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('option')) {
+                    selectOption(e.target);
+                }
+            });
+        }
+
+        // 加载题目
+        function loadQuestion(index) {
+            const question = questionBank[index];
+            if (!question) return;
+            
+            // 更新题目信息
+            questionNumber.textContent = `题目 ${index + 1}/${questionBank.length}`;
+            questionType.textContent = question.type === "single" ? "单选题" : "多选题";
+            questionContent.textContent = question.question;
+            
+            // 清空选项
+            optionsContainer.innerHTML = '';
+            
+            // 添加选项
+            question.options.forEach(option => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.setAttribute('data-value', option.charAt(0));
+                optionElement.textContent = option;
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 重置选择状态
+            selectedOptions = [];
+            answerSection.classList.remove('show');
+            
+            // 如果之前已回答过，显示答案
+            if (userAnswers[index]) {
+                userAnswers[index].selected.forEach(selected => {
+                    const option = document.querySelector(`.option[data-value="${selected}"]`);
+                    if (option) {
+                        option.classList.add('selected');
+                        selectedOptions.push(selected);
+                    }
+                });
+                
+                if (userAnswers[index].submitted) {
+                    showAnswer();
+                }
+            }
+            
+            // 更新按钮状态
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === questionBank.length - 1;
+            submitBtn.disabled = selectedOptions.length === 0;
+        }
+
+        // 选择选项
+        function selectOption(optionElement) {
+            const question = questionBank[currentQuestionIndex];
+            const value = optionElement.getAttribute('data-value');
+            
+            if (question.type === "single") {
+                // 单选题 - 清除其他选择
+                document.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                optionElement.classList.add('selected');
+                selectedOptions = [value];
+            } else {
+                // 多选题 - 切换选择状态
+                if (optionElement.classList.contains('selected')) {
+                    optionElement.classList.remove('selected');
+                    selectedOptions = selectedOptions.filter(opt => opt !== value);
+                } else {
+                    optionElement.classList.add('selected');
+                    selectedOptions.push(value);
+                }
+            }
+            
+            submitBtn.disabled = selectedOptions.length === 0;
+        }
+
+        // 提交答案
+        function submitAnswer() {
+            if (selectedOptions.length === 0) return;
+            
+            const question = questionBank[currentQuestionIndex];
+            const isCorrect = checkAnswer(selectedOptions, question.answer, question.type);
+            
+            // 保存用户答案
+            userAnswers[currentQuestionIndex] = {
+                selected: [...selectedOptions],
+                correct: isCorrect,
+                submitted: true
+            };
+            
+            // 更新统计
+            if (isCorrect) {
+                practiceStats.totalCorrect++;
+            } else {
+                practiceStats.totalWrong++;
+                // 添加到错题本
+                if (!wrongQuestions.includes(currentQuestionIndex)) {
+                    wrongQuestions.push(currentQuestionIndex);
+                    localStorage.setItem('wrongQuestions', JSON.stringify(wrongQuestions));
+                }
+            }
+            
+            practiceStats.totalPracticed++;
+            localStorage.setItem('practiceStats', JSON.stringify(practiceStats));
+            
+            // 显示答案
+            showAnswer();
+            
+            // 更新统计显示
+            updateStats();
+            updatePracticeStats();
+        }
+
+        // 检查答案
+        function checkAnswer(selected, correct, type) {
+            if (type === "single") {
+                return selected[0] === correct;
+            } else {
+                // 多选题 - 需要完全匹配
+                if (selected.length !== correct.length) return false;
+                return selected.every(opt => correct.includes(opt));
+            }
+        }
+
+        // 显示答案
+        function showAnswer() {
+            const question = questionBank[currentQuestionIndex];
+            
+            // 标记正确和错误选项
+            document.querySelectorAll('.option').forEach(option => {
+                const value = option.getAttribute('data-value');
+                option.classList.remove('correct', 'incorrect');
+                
+                if (question.type === "single") {
+                    if (value === question.answer) {
+                        option.classList.add('correct');
+                    } else if (selectedOptions.includes(value)) {
+                        option.classList.add('incorrect');
+                    }
+                } else {
+                    if (question.answer.includes(value)) {
+                        option.classList.add('correct');
+                    } else if (selectedOptions.includes(value)) {
+                        option.classList.add('incorrect');
+                    }
+                }
+            });
+            
+            // 显示答案解释
+            const answerTitle = answerSection.querySelector('.answer-title');
+            const answerContent = answerSection.querySelector('.answer-content');
+            
+            answerTitle.textContent = `正确答案：${Array.isArray(question.answer) ? question.answer.join(', ') : question.answer}`;
+            answerContent.textContent = question.explanation;
+            
+            answerSection.classList.add('show');
+            submitBtn.disabled = true;
+        }
+
+        // 切换到上一题
+        function goToPrevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        // 切换到下一题
+        function goToNextQuestion() {
+            if (currentQuestionIndex < questionBank.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        // 切换标签
+        function switchTab(tabId) {
+            // 更新标签状态
+            navTabs.forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-tab') === tabId);
+            });
+            
+            // 更新内容区域
+            contentSections.forEach(section => {
+                section.classList.toggle('active', section.id === `${tabId}-section`);
+            });
+            
+            // 如果是错题本标签，更新错题列表
+            if (tabId === 'wrong') {
+                updateWrongQuestionsList();
+            }
+        }
+
+        // 更新统计
+        function updateStats() {
+            const correct = practiceStats.totalCorrect;
+            const wrong = practiceStats.totalWrong;
+            const total = correct + wrong;
+            const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+            
+            correctCount.textContent = correct;
+            wrongCount.textContent = wrong;
+            accuracy.textContent = `${acc}%`;
+        }
+
+        // 更新错题列表
+        function updateWrongQuestionsList() {
+            if (wrongQuestions.length === 0) {
+                wrongQuestionsList.innerHTML = '<div class="no-data">暂无错题记录</div>';
+                return;
+            }
+            
+            wrongQuestionsList.innerHTML = '';
+            wrongQuestions.forEach(index => {
+                const question = questionBank[index];
+                if (!question) return;
+                
+                const item = document.createElement('div');
+                item.className = 'wrong-question-item';
+                item.innerHTML = `
+                    <div class="question-header">
+                        <span>题目 ${index + 1}</span>
+                        <span class="question-type">${question.type === "single" ? "单选题" : "多选题"}</span>
+                    </div>
+                    <div class="question-content">${question.question}</div>
+                `;
+                
+                item.addEventListener('click', () => {
+                    currentQuestionIndex = index;
+                    switchTab('practice');
+                    loadQuestion(currentQuestionIndex);
+                });
+                
+                wrongQuestionsList.appendChild(item);
+            });
+        }
+
+        // 更新练习统计
+        function updatePracticeStats() {
+            totalPracticed.textContent = `${practiceStats.totalPracticed}/${questionBank.length}`;
+            totalCorrect.textContent = practiceStats.totalCorrect;
+            totalWrong.textContent = practiceStats.totalWrong;
+            
+            const total = practiceStats.totalCorrect + practiceStats.totalWrong;
+            const acc = total > 0 ? Math.round((practiceStats.totalCorrect / total) * 100) : 0;
+            overallAccuracy.textContent = `${acc}%`;
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
